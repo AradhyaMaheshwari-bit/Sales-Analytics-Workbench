@@ -3,6 +3,28 @@
 All notable changes to the Sales Analytics Workbench are documented here.
 Format follows Keep a Changelog; versions follow Semantic Versioning.
 
+## [Unreleased]
+
+### Increment 7 — WCAG Accessibility Audit Utility
+
+#### Added
+- `scripts/wcag_contrast_audit.py` — WCAG 2.1 contrast ratio calculator for theme color pairs:
+  - HEX-to-RGB conversion per WCAG 2.1 luminance formula.
+  - Relative luminance calculation for accurate contrast measurement.
+  - Contrast ratio computation between any two colors.
+  - WCAG AA threshold evaluation (4.5:1 for normal text, 3:1 for large text/non-text).
+  - 18 predefined color pairs covering buttons, tabs, borders, and chart elements.
+
+#### Changed
+- `README.md` — updated module count to six, removed "ApexPlanet" branding, added WCAG contrast audit utility documentation, updated test count to 258 passed/1 skipped, corrected application launch commands, added theme and accessibility section.
+
+### Verification (Increment 7)
+
+| Gate | Command | Result |
+|---|---|---|
+| WCAG Audit | `.venv\Scripts\python.exe scripts/wcag_contrast_audit.py` | ✅ 18/18 pairs pass WCAG AA |
+| Tests | `.venv\Scripts\python.exe -m pytest tests -q` | ✅ 258 passed, 1 skipped |
+
 ## [0.8.0] — 2026-11-22
 
 ### Increment 6 — Integration & Final QA

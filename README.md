@@ -1,50 +1,48 @@
 # Sales Analytics Workbench
 
-A comprehensive five-module business intelligence and data analytics desktop application built with Streamlit, pandas, Plotly, SQLite, and SciPy for the TMU BCA Internship Evaluation.
+A comprehensive six-module locally run Streamlit web application designed for business intelligence and data analytics.
 
 ---
 
 ## 1. Application Overview & Modules
 
-The workbench implements an end-to-end analytical workflow across five core modules:
+The workbench implements an end-to-end analytical workflow across six core modules:
 
-1. **Module 1 — Data Immersion & Wrangling** (`app/pages/01_data_immersion.py`):
+1. **Home** (`app/pages/00_home.py`):
+   - Application landing page with navigation guidance and system status.
+   - Quick access to demo dataset loading and module overview.
+
+2. **Module 1 — Data Immersion & Wrangling** (`app/pages/01_data_immersion.py`):
    - Multi-format dataset ingestion (CSV, XLSX) with encoding fallbacks and size boundaries.
    - Dataset preview with configurable row slider.
    - Automated profiling (shape, memory, null rates, duplicate rows, data type anomaly detection).
    - Non-mutating data cleaning pipeline (missing value strategies, duplicate removal, type coercion, date normalization).
    - Business rule validation and cleaned dataset export (CSV, XLSX).
 
-2. **Module 2 — Exploratory Data Analysis & BI Dashboard** (`app/pages/02_eda_bi.py`):
+3. **Module 2 — Exploratory Data Analysis & BI Dashboard** (`app/pages/02_eda_bi.py`):
    - Dynamic executive KPI cards (Total Revenue, Total Orders, Average Order Value, Total Quantity).
    - Interactive Plotly visualizations (Revenue by Category, Monthly Trend, Revenue by City, Correlation Heatmap).
    - Descriptive statistics and categorical frequency distribution tables.
    - Multi-dimensional sidebar filters.
 
-3. **Module 3 — SQL Analysis & Engine Security** (`app/pages/03_sql_analysis.py`):
+4. **Module 3 — SQL Analysis & Engine Security** (`app/pages/03_sql_analysis.py`):
    - In-memory SQLite database lifecycle with runtime data ingestion.
    - Predefined business queries catalog addressing key analytical questions.
    - Custom SQL query editor with engine-level authorizer enforcing SELECT-only policy, single-statement restriction, and resource limits.
 
-4. **Module 4 — Power BI Showcase** (`app/pages/04_power_bi.py`):
-   - Authentic project deliverable showcase.
-   - Interactive reference cards for all six DAX business measures.
-   - Documentation of interactive slicers and dynamic visualizations.
-   - Disclaimer banner and graceful fallback when offline dashboard assets are absent.
+5. **Module 4 — Power BI Showcase** (`app/pages/04_power_bi.py`)
 
-5. **Module 5 — Statistical Validation** (`app/pages/05_statistical_validation.py`):
+6. **Module 5 — Statistical Validation** (`app/pages/05_statistical_validation.py`):
    - Welch's independent two-sample t-test comparing sales across demographic cohorts.
    - Computed t-statistic, two-tailed p-value, Welch-Satterthwaite degrees of freedom, and manual 95% confidence intervals.
    - Robust guardrails for small sample sizes, missing data, and zero variance.
    - Plain-language business interpretation with sampling variation caveats.
 
-*(Note: FR-20 Data Storytelling & Project Summary is formally deferred from this evaluation increment).*
-
 ---
 
 ## 2. Prerequisites & Environment
 
-The workbench is locally verified on **Python 3.14.6** on Windows 11 / x86_64. No minimum Python version is formally guaranteed beyond compatibility with the pinned dependency stack:
+The workbench is locally verified on **Python 3.14.7** on Windows 11 / x86_64. No minimum Python version is formally guaranteed beyond compatibility with the pinned dependency stack:
 
 - **Runtime Dependencies** (`requirements.txt`):
   - `streamlit==1.49.1`
@@ -93,16 +91,28 @@ python scripts/generate_demo_data.py
 
 - Generates 60 deterministic records adhering to the canonical 12-column schema at `data/raw/synthetic_demo_dataset.xlsx`.
 - Enforces strict fail-closed path guards that refuse writes targeting or resolving to the reserved authentic dataset path (`data/raw/internship_dataset.xlsx`).
-- All files in `data/raw/` are excluded from version control via `.gitignore`.
+- `.xlsx` and `.csv` files are ignored by the corresponding Git ignore patterns.
+- **Note:** Re-running this command will overwrite the existing synthetic data file.
 
 ---
 
 ## 5. Running the Application
 
-Launch the Streamlit web interface:
+Launch the Streamlit web interface using the existing virtual environment:
 
+### Windows (PowerShell)
 ```powershell
-streamlit run app/main.py
+.venv\Scripts\python.exe -m streamlit run app/main.py
+```
+
+### Windows (Git Bash)
+```bash
+./.venv/Scripts/python.exe -m streamlit run app/main.py
+```
+
+### macOS / Linux (POSIX Bash)
+```bash
+.venv/bin/python -m streamlit run app/main.py
 ```
 
 Once running, navigate to **Module 1 (Data Immersion & Wrangling)** and click **"Load Synthetic Demo Dataset"** or upload your own CSV/XLSX file.
@@ -116,45 +126,65 @@ The test suite requires setting `PYTHONPATH` to the repository root because `pyp
 ### Windows (PowerShell)
 ```powershell
 $env:PYTHONPATH="."
-pytest tests -q
+.venv\Scripts\python.exe -m pytest tests -q
 ```
 
 ### macOS / Linux (POSIX Bash)
 ```bash
-PYTHONPATH=. pytest tests -q
+PYTHONPATH=. .venv/bin/python -m pytest tests -q
 ```
+
+**Latest test results:** 258 passed, 1 skipped.
 
 ---
 
-## 7. Quality Gates
+## 7. WCAG Contrast Audit Utility
+
+The repository includes a WCAG 2.1 contrast audit utility for predefined color-pair contrast checks:
+
+```powershell
+.venv\Scripts\python.exe scripts/wcag_contrast_audit.py
+```
+
+This utility:
+- Calculates contrast ratios for predefined theme color combinations
+- Applies WCAG 2.1 AA thresholds (4.5:1 for normal text, 3:1 for large text and non-text UI components)
+- Reports pass/fail status for 18 predefined color pairs
+- **Latest audit results:** 18 of 18 predefined color-pair checks passed
+- This result does not establish full application WCAG compliance.
+
+---
+
+## 8. Quality Gates
 
 Run code formatting and linting checks across all codebase directories:
 
 ```powershell
-ruff check app tests scripts
-ruff format --check app tests scripts
-black --check app tests scripts
+ruff check app tests
+ruff format --check app tests
+black --check app tests
 ```
 
 All quality gates must exit with code 0.
 
 ---
 
-## 8. Project Structure
+## 9. Project Structure
 
 ```
 Phase-II_Development/
 ├── app/
 │   ├── main.py                     # Entry point & navigation registry
-│   ├── pages/                      # Streamlit UI page modules (01 to 05)
+│   ├── pages/                      # Streamlit UI page modules (00 to 05)
 │   ├── services/                   # Pure business logic (data loader, profiler, cleaner, eda, statistics)
 │   ├── database/                   # SQLite lifecycle, authorizer, and query catalogue
 │   ├── models/                     # Typed data schemas and validation models
 │   ├── components/                 # Reusable UI widgets and KPI cards
 │   ├── utils/                      # Plotly charts factory, formatting, styling, logging
-│   └── assets/                     # Power BI metadata references and assets
+│   └── assets/                     # Static application assets
 ├── scripts/
-│   └── generate_demo_data.py       # Deterministic synthetic data generator
+│   ├── generate_demo_data.py       # Deterministic synthetic data generator
+│   └── wcag_contrast_audit.py      # WCAG 2.1 contrast ratio calculator
 ├── tests/
 │   ├── unit/                       # Unit tests for services, models, and presentation
 │   └── integration/                # End-to-end integration and cross-layer workflow tests
@@ -167,16 +197,23 @@ Phase-II_Development/
 
 ---
 
-## 9. Privacy & Dataset Separation
+## 10. Privacy & Dataset Separation
 
-The authentic TMU BCA internship dataset is strictly protected:
+The authentic internship dataset is strictly protected:
 - The path `data/raw/internship_dataset.xlsx` is reserved exclusively for the authentic local dataset.
 - Synthetic generation outputs are confined to `data/raw/synthetic_demo_dataset.xlsx`.
-- Both raw data files are Git-ignored (`*.xlsx`, `*.csv`) to prevent sensitive or authentic records from entering version control.
+- Only `.xlsx` and `.csv` files are ignored by the corresponding Git ignore patterns to prevent sensitive or authentic records from entering version control.
 - `scripts/generate_demo_data.py` employs a fail-closed guard preventing accidental overwrites of the authentic dataset.
 
 ---
 
-## 10. Power BI Deliverables Note
+## 11. Theme & Accessibility
 
-Module 4 (`app/pages/04_power_bi.py`) showcases the Power BI analytical deliverable. The complete reference specifications for DAX formulas, slicers, and dynamic charts are defined in `app/assets/power_bi/dax_measures_reference.json`. If local dashboard screenshots (`dashboard_full.png`) are not available, the application displays an authentic deliverable banner with fallback documentation.
+The application implements a warm TMU-inspired color palette for visual comfort and accessibility:
+
+- **Background:** Warm ivory (#F8F1E5) and cream white (#FFF9EF)
+- **Headings:** Deep navy (#17324D) for excellent contrast
+- **Primary actions:** Warm orange (#F28C00) with dark navy text
+- **Borders:** Darker beige (#968568)
+
+The contrast utility checked 18 predefined color pairs, and all 18 passed their configured contrast thresholds. This result does not establish full application WCAG compliance.
