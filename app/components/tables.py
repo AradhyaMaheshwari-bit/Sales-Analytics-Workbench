@@ -66,7 +66,7 @@ def render_dataframe_table(
     # Render the table
     st.dataframe(
         df,
-        use_container_width=True,
+        width="stretch",
         hide_index=not show_index,
         column_config={
             col: st.column_config.TextColumn(
@@ -109,9 +109,9 @@ def render_paginated_table(
         if page_num > 0:
             if st.button("← Previous", key=f"prev_page_{page_num}"):
                 st.session_state["eda_page_num"] = page_num - 1
-                st.experimental_rerun()
+                st.rerun()
         else:
-            st.disabled("← Previous")
+            st.button("← Previous", key=f"prev_page_disabled_{page_num}", disabled=True)
     with col2:
         st.selectbox(
             "Go to page",
@@ -123,14 +123,14 @@ def render_paginated_table(
             st.session_state["eda_page_num"] = st.session_state[
                 f"page_selector_{page_num}"
             ]
-            st.experimental_rerun()
+            st.rerun()
     with col3:
         if page_num < num_pages - 1:
             if st.button("Next →", key=f"next_page_{page_num}"):
                 st.session_state["eda_page_num"] = page_num + 1
-                st.experimental_rerun()
+                st.rerun()
         else:
-            st.disabled("Next →")
+            st.button("Next →", key=f"next_page_disabled_{page_num}", disabled=True)
 
     # Slice the data
     start_idx = page_num * page_size
@@ -165,7 +165,7 @@ def render_paginated_table(
 
     st.dataframe(
         page_df,
-        use_container_width=True,
+        width="stretch",
         hide_index=not show_index,
         column_config={
             col: st.column_config.TextColumn(

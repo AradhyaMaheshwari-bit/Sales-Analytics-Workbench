@@ -1,7 +1,7 @@
 """Application entry point for the Sales Analytics Workbench.
 
-Initializes Streamlit page configuration, the dark navy theme, shared
-``st.session_state`` state, and the five-page navigation shell.
+Initializes Streamlit page configuration, the light enterprise theme, shared
+``st.session_state`` state, and the six-page navigation shell.
 """
 
 import streamlit as st
@@ -10,6 +10,12 @@ from app.utils.logger import logger
 from app.utils.styling import THEME_CSS
 
 PAGES = [
+    st.Page(
+        "pages/00_home.py",
+        title="Home",
+        icon=":material/home:",
+        default=True,
+    ),
     st.Page(
         "pages/01_data_immersion.py",
         title="Data Immersion & Wrangling",
@@ -52,45 +58,22 @@ def _initialize_session_state() -> None:
 
 
 def _inject_theme() -> None:
-    """Inject the dark navy executive CSS theme."""
+    """Inject the light enterprise CSS theme."""
     st.markdown(THEME_CSS, unsafe_allow_html=True)
 
 
 def _render_sidebar_identity() -> None:
-    """Render the sidebar identity block."""
-    st.sidebar.title("Sales Analytics Workbench")
-    st.sidebar.caption("Aradhya Maheshwari — BCA Internship")
+    """Render the sidebar identity block and workspace status."""
+    st.sidebar.title("Sales Analytics")
+    st.sidebar.caption("Sales analytics workspace")
     st.sidebar.divider()
 
-
-def _render_landing() -> None:
-    """Render the landing page content."""
-    st.title("Sales Analytics Workbench")
-    st.subheader(
-        "Unified internship demonstration — SDLC Phase 4, Increment 6 (Integration & Final QA)"
-    )
-
-    st.markdown("""
-        This workbench demonstrates five analytical modules built during the ApexPlanet
-        internship. Use the sidebar navigation to proceed.
-
-        **Modules**
-        1. **Data Immersion & Wrangling** — upload, preview, profile, clean, validate, export.
-        2. **EDA & BI** — descriptive statistics, correlations, interactive charts.
-        3. **SQL Analysis** — pre-built business queries against an in-memory SQLite database.
-        4. **Power BI Showcase** — dashboard screenshots and DAX measure documentation.
-        5. **Statistical Validation** — Welch's t-test with 95% confidence interval.
-
-        **Current state:** No dataset is loaded. Upload a file or enable Demo Mode in Module 1
-        before running analysis modules.
-        """)
-
-    st.info(
-        "Select a module from the sidebar to begin. Modules render an empty state until a "
-        "dataset is active."
-    )
-
-    logger.info("Application launched — Increment 6")
+    active_df = st.session_state.get("active_df")
+    if active_df is not None and not active_df.empty:
+        st.sidebar.success(f"Dataset active: {len(active_df):,} rows")
+    else:
+        st.sidebar.info("No dataset loaded")
+    st.sidebar.divider()
 
 
 def main() -> None:
@@ -107,12 +90,9 @@ def main() -> None:
     _render_sidebar_identity()
 
     pg = st.navigation(PAGES)
-
-    # Landing content renders on every page transition as a header; navigation
-    # below renders the selected module page.
-    _render_landing()
-
     pg.run()
+
+    logger.info("Application launched — Sales Analytics Workbench")
 
 
 if __name__ == "__main__":

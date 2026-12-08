@@ -19,18 +19,15 @@ from pathlib import Path
 
 import streamlit as st
 
-# Page configuration
-st.set_page_config(page_title="Power BI Showcase", page_icon="📊")
-
-st.header("Module 4 — Power BI Showcase")
+st.title("Power BI Showcase")
+st.caption("Sales performance dashboard deliverables, DAX measures, and capability documentation")
 st.divider()
 
 # 1. Non-dismissible authentic deliverable disclaimer (SDD-PBI §2.3)
 st.warning(
-    "**Authentic Deliverable Notice:** This module showcases the Power BI dashboard "
-    "produced as Task 4 of ApexPlanet Software Pvt. Ltd. internship. Power BI is a "
-    "separate desktop application; screenshots are presented here for academic "
-    "evaluation. Interactive filtering is not available in this view."
+    "**Authentic Deliverable Notice:** This module showcases the Power BI sales performance "
+    "dashboard. Power BI is a separate desktop application; screenshots are presented here "
+    "for academic evaluation and reporting reference. Interactive filtering is not available in this view."
 )
 
 st.divider()
@@ -54,14 +51,14 @@ if screenshot_path.exists():
     st.image(
         str(screenshot_path),
         caption="Task 4 Deliverable — Sales Performance Power BI Dashboard",
-        use_container_width=True,
+        width="stretch",
     )
     if filter_screenshot_path.exists():
         with st.expander("View Filtered Dashboard State (Category: Electronics)"):
             st.image(
                 str(filter_screenshot_path),
                 caption="Filtered Dashboard View",
-                use_container_width=True,
+                width="stretch",
             )
 else:
     st.info(
@@ -73,8 +70,7 @@ st.divider()
 # 3. Section 2: DAX Measure Interactive Cards (2x3 Grid)
 st.subheader("2. DAX Measure Reference Cards")
 st.markdown(
-    "The Power BI model incorporates the following six core DAX measures created "
-    "during the internship task:"
+    "The Power BI data model incorporates the following core calculated DAX measures:"
 )
 
 dax_measures = reference_data.get("dax_measures", [])
@@ -111,7 +107,7 @@ with col1:
             }
             for s in slicers
         ]
-        st.dataframe(slicer_rows, use_container_width=True, hide_index=True)
+        st.dataframe(slicer_rows, width="stretch", hide_index=True)
 
 with col2:
     st.markdown("### Dynamic Visualizations")
@@ -126,11 +122,11 @@ with col2:
             }
             for v in visuals
         ]
-        st.dataframe(visual_rows, use_container_width=True, hide_index=True)
+        st.dataframe(visual_rows, width="stretch", hide_index=True)
 
 st.markdown("---")
 st.caption(
     "**Deliverable Note:** The `.pbix` Power BI source file is excluded from Git version control "
     "via `.gitignore` due to binary file sizing constraints but is fully verified and available in the "
-    "local internship deliverable archive."
+    "local project archive."
 )

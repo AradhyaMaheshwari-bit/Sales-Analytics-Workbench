@@ -95,11 +95,19 @@ def test_power_bi_page_renders_disclaimer_and_missing_asset_message():
 
     # Check disclaimer callout exists
     assert page.warning, "Expected warning element for authentic deliverable disclaimer"
+    disclaimer_warnings = [w.value for w in page.warning]
+
     disclaimer_found = any(
-        "Authentic Deliverable Notice" in w.value or "ApexPlanet" in w.value
-        for w in page.warning
+        "Authentic Deliverable Notice" in warning
+        for warning in disclaimer_warnings
     )
     assert disclaimer_found, "Authentic deliverable disclaimer not found"
+
+    # Verify internship branding has been removed
+    assert not any(
+        "ApexPlanet" in warning
+        for warning in disclaimer_warnings
+    ), "Disclaimer should not contain ApexPlanet branding after redesign"
 
     # Check missing screenshot info banner
     assert page.info, "Expected info element for missing screenshots"

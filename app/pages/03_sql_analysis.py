@@ -21,13 +21,10 @@ from app.database.queries import (
     get_query_catalog,
 )
 
-# Page configuration
-st.set_page_config(page_title="SQL Analysis", page_icon="🔍")
-
-st.header("Module 3 — SQL Analysis")
+st.title("SQL Analysis")
+st.caption("Execute predefined business queries or custom SELECT queries against in-memory SQLite")
 st.markdown("""
-Execute predefined business queries or write custom SELECT queries against
-the loaded dataset. All queries run under a strict security policy: only
+All queries execute under a strict SQLite engine-level security policy: only
 read-only SELECT statements on the `sales` table are permitted.
 """)
 st.divider()
@@ -91,7 +88,7 @@ if query_mode == "Predefined Queries":
                 st.warning(
                     "Results capped at 500 rows. Refine your query with WHERE or LIMIT."
                 )
-            st.dataframe(result.data, use_container_width=True, hide_index=True)
+            st.dataframe(result.data, width="stretch", hide_index=True)
         else:
             st.error(result.error_message)
 
@@ -134,17 +131,16 @@ else:
                     st.warning(
                         "Results capped at 500 rows. Refine your query with WHERE or LIMIT."
                     )
-                st.dataframe(result.data, use_container_width=True, hide_index=True)
+                st.dataframe(result.data, width="stretch", hide_index=True)
             else:
                 st.error(result.error_message)
 
 # Sidebar information
 with st.sidebar:
-    st.markdown("---")
     st.markdown("### SQL Analysis Info")
     st.markdown("""
-        **Predefined Queries:** 7 business queries from the original internship
-        Task-1 repository.
+        **Predefined Queries:** 7 business queries covering sales metrics,
+        regional performance, and product trends.
 
         **Security:** All queries are executed under SQLite engine-level
         authorization that enforces SELECT-only access to the `sales` table.

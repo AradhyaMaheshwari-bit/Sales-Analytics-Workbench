@@ -33,7 +33,16 @@ def test_bar_chart_returns_figure(factory, sample_df):
     )
     assert isinstance(fig, go.Figure)
     assert fig.layout.title.text == "Revenue by Category"
-    assert fig.layout.template.layout.paper_bgcolor == "#0B132B"
+    assert fig.layout.template.layout.paper_bgcolor == "rgba(255, 255, 255, 0.95)"
+
+def test_factory_defaults_to_light_template(factory):
+    """Regression test: factory uses the light enterprise theme by default."""
+    assert factory.default_template == "workbench_light"
+
+def test_factory_accepts_template_override():
+    """Template override preserves the public ChartFactory API."""
+    factory = ChartFactory(template="plotly_white")
+    assert factory.default_template == "plotly_white"
 
 
 def test_line_chart_returns_figure(factory, sample_df):

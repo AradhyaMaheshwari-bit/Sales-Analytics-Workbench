@@ -25,7 +25,8 @@ from app.services.report_generator import (
 )
 from app.services.validator import validate_business_rules
 
-st.header("Module 1 — Data Immersion & Data Wrangling")
+st.title("Data Immersion & Wrangling")
+st.caption("Ingest, inspect, profile, clean, validate and export sales datasets")
 st.divider()
 
 loader = DataLoader()
@@ -189,7 +190,7 @@ def _render_preview() -> None:
         st.metric("Total Rows", f"{len(active_df):,}")
         st.metric("Total Columns", f"{len(active_df.columns)}")
 
-    st.dataframe(active_df.head(preview_rows), use_container_width=True)
+    st.dataframe(active_df.head(preview_rows), width="stretch")
 
     st.divider()
     st.caption(
@@ -249,7 +250,7 @@ def _render_profiling() -> None:
             }
         )
     profile_df = pd.DataFrame(profile_rows)
-    st.dataframe(profile_df, use_container_width=True)
+    st.dataframe(profile_df, width="stretch")
 
     anomalies = [c for c in metrics.columns.values() if c.potential_type_issue]
     if anomalies:

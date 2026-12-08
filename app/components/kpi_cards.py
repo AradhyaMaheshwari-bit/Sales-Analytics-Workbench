@@ -1,7 +1,7 @@
 """KPI Card components for the Sales Analytics Workbench.
 
-Provides standardized executive metric cards with consistent styling
-matching the dark navy executive theme.
+Provides standardized executive metric cards with professional styling
+matching the light enterprise theme.
 """
 
 from __future__ import annotations
@@ -17,23 +17,24 @@ def render_kpi_card(
     icon: str | None = None,
     help_text: str | None = None,
 ) -> None:
-    """Render a single KPI metric card using Streamlit's metric widget.
+    """Render a single KPI metric card inside a styled container card.
 
     Args:
         title: The metric label/title.
         value: The formatted metric value (e.g., "₹1,41,807.34").
         delta: Optional delta indicator (e.g., "+12.5%" or "-₹5,000").
         delta_color: "normal" (green for positive), "inverse" (red for positive), "off" (no color).
-        icon: Optional emoji/icon string.
+        icon: Optional icon string.
         help_text: Optional tooltip text on hover.
     """
-    st.metric(
-        label=title,
-        value=value,
-        delta=delta,
-        delta_color=delta_color,
-        help=help_text,
-    )
+    with st.container(border=True):
+        st.metric(
+            label=title,
+            value=value,
+            delta=delta,
+            delta_color=delta_color,
+            help=help_text,
+        )
 
 
 def render_kpi_row(

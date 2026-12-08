@@ -12,25 +12,25 @@ import plotly.io as pio
 from plotly.subplots import make_subplots
 
 # ---------------------------------------------------------------------------
-# Workbench Dark Theme Registration
+# Workbench Light Theme Registration
 # ---------------------------------------------------------------------------
 
-WORKBENCH_DARK_TEMPLATE = go.layout.Template(
+WORKBENCH_LIGHT_TEMPLATE = go.layout.Template(
     layout=go.Layout(
         # Paper and plot background
-        paper_bgcolor="#0B132B",
-        plot_bgcolor="#1C2541",
+        paper_bgcolor="rgba(255, 255, 255, 0.95)",
+        plot_bgcolor="rgba(255, 255, 255, 0.95)",
         # Font
         font=dict(
             family="Segoe UI, Roboto, Helvetica Neue, sans-serif",
-            color="#F8FAFC",
+            color="#111827",
             size=12,
         ),
         # Title
         title=dict(
             font=dict(
                 family="Segoe UI, Roboto, Helvetica Neue, sans-serif",
-                color="#F8FAFC",
+                color="#111827",
                 size=16,
             ),
             x=0.02,
@@ -38,25 +38,25 @@ WORKBENCH_DARK_TEMPLATE = go.layout.Template(
         ),
         # Axes
         xaxis=dict(
-            gridcolor="#2D3B60",
-            zerolinecolor="#2D3B60",
-            linecolor="#2D3B60",
-            tickfont=dict(color="#94A3B8"),
-            title=dict(font=dict(color="#94A3B8")),
+            gridcolor="#E5E7EB",
+            zerolinecolor="#E5E7EB",
+            linecolor="#E5E7EB",
+            tickfont=dict(color="#6B7280"),
+            title=dict(font=dict(color="#6B7280")),
         ),
         yaxis=dict(
-            gridcolor="#2D3B60",
-            zerolinecolor="#2D3B60",
-            linecolor="#2D3B60",
-            tickfont=dict(color="#94A3B8"),
-            title=dict(font=dict(color="#94A3B8")),
+            gridcolor="#E5E7EB",
+            zerolinecolor="#E5E7EB",
+            linecolor="#E5E7EB",
+            tickfont=dict(color="#6B7280"),
+            title=dict(font=dict(color="#6B7280")),
         ),
         # Legend
         legend=dict(
-            bgcolor="rgba(28, 37, 65, 0.8)",
-            bordercolor="#2D3B60",
+            bgcolor="rgba(255, 255, 255, 0.95)",
+            bordercolor="#E5E7EB",
             borderwidth=1,
-            font=dict(color="#F8FAFC"),
+            font=dict(color="#6B7280"),
             orientation="h",
             yanchor="bottom",
             y=1.02,
@@ -65,35 +65,35 @@ WORKBENCH_DARK_TEMPLATE = go.layout.Template(
         ),
         # Colorway for discrete traces
         colorway=[
-            "#4F86F7",  # Royal Blue
-            "#00F5D4",  # Vivid Cyan
+            "#2563EB",  # Royal Blue
+            "#059669",  # Emerald
             "#F59E0B",  # Amber
             "#EF4444",  # Red
-            "#10B981",  # Emerald
-            "#A855F7",  # Purple
-            "#EC4899",  # Pink
-            "#06B6D4",  # Cyan
+            "#7F1D1F",  # Red-700
+            "#BE185D",  # Fuchsia
+            "#EAB308",  # Amber-300
+            "#2563EB",  # Royal Blue
         ],
         # Hover
         hoverlabel=dict(
-            bgcolor="#1C2541",
-            bordercolor="#2D3B60",
-            font=dict(color="#F8FAFC", size=12),
+            bgcolor="#FFFFFF",
+            bordercolor="#E5E7EB",
+            font=dict(color="#111827", size=12),
         ),
         # Margins
         margin=dict(l=60, r=30, t=60, b=50),
         # Modebar
         modebar=dict(
-            bgcolor="rgba(28, 37, 65, 0.9)",
-            color="#94A3B8",
-            activecolor="#4F86F7",
+            bgcolor="rgba(255, 255, 255, 0.95)",
+            color="#6B7280",
+            activecolor="#2563EB",
         ),
     )
 )
 
 
 # Register the template globally
-pio.templates["workbench_dark"] = WORKBENCH_DARK_TEMPLATE
+pio.templates["workbench_light"] = WORKBENCH_LIGHT_TEMPLATE
 
 
 # ---------------------------------------------------------------------------
@@ -104,9 +104,9 @@ pio.templates["workbench_dark"] = WORKBENCH_DARK_TEMPLATE
 class ChartFactory:
     """Centralized factory for creating consistently styled Plotly figures.
 
-    All charts produced by this factory use the `workbench_dark` template,
-    INR-formatted tooltips, and responsive sizing. This ensures visual
-    consistency across the EDA dashboard, SQL analysis, and statistical
+    All charts produced by this factory use the `workbench_light` template
+    by default, INR-formatted tooltips, and responsive sizing. This ensures
+    visual consistency across the EDA dashboard, SQL analysis, and statistical
     validation modules.
 
     Usage:
@@ -114,9 +114,13 @@ class ChartFactory:
         fig = factory.bar_chart(df, x="Category", y="Revenue", title="Revenue by Category")
     """
 
-    def __init__(self) -> None:
-        """Initialize the chart factory."""
-        self.default_template = "workbench_dark"
+    def __init__(self, template: str | None = None) -> None:
+        """Initialize the chart factory.
+
+        Args:
+            template: Override template name; if None, uses `workbench_light`.
+        """
+        self.default_template = template or "workbench_light"
 
     def _apply_standard_layout(
         self,

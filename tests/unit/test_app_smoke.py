@@ -27,6 +27,7 @@ APP_ROOT = PROJECT_ROOT / "app"
 MAIN_SCRIPT = APP_ROOT / "main.py"
 
 EXPECTED_PAGES = [
+    "Home",
     "Data Immersion & Wrangling",
     "EDA & BI",
     "SQL Analysis",
@@ -35,6 +36,7 @@ EXPECTED_PAGES = [
 ]
 
 PAGE_SCRIPTS = [
+    "pages/00_home.py",
     "pages/01_data_immersion.py",
     "pages/02_eda_bi.py",
     "pages/03_sql_analysis.py",
@@ -64,7 +66,7 @@ def test_pages_run_headlessly() -> None:
 
 
 def test_navigation_registry_order() -> None:
-    """3. Navigation registry has exactly five entries in the approved order."""
+    """3. Navigation registry has six entries in the approved order."""
     tree = ast.parse(MAIN_SCRIPT.read_text(encoding="utf-8"))
     titles = []
     for node in ast.walk(tree):
@@ -79,13 +81,13 @@ def test_navigation_registry_order() -> None:
 
 
 def test_empty_state_and_theme() -> None:
-    """4 and 5. Empty states render and the theme CSS is injected."""
+    """4 and 5. Empty states render and the light theme CSS is injected."""
     app = AppTest.from_file(str(MAIN_SCRIPT))
     app.run(timeout=10)
     # Theme CSS injection: main() renders a markdown element containing the
-    # dark navy background color token.
-    has_theme = any("#0B132B" in m.value for m in app.markdown)
-    assert has_theme, "Theme CSS not injected as HTML"
+    # light enterprise background color token.
+    has_theme = any("#FFFFFF" in m.value or "#2563EB" in m.value for m in app.markdown)
+    assert has_theme, "Light theme CSS not injected as HTML"
     # Landing content: title element contains "Sales Analytics Workbench".
     assert app.title, "Expected title element"
     assert "Sales Analytics Workbench" in app.title[0].value

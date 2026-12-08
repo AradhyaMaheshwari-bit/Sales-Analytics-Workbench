@@ -87,7 +87,7 @@ def _render_chart_grid() -> None:
             yaxis_title="Revenue (₹)",
             y_is_currency=True,
         )
-        st.plotly_chart(fig1, use_container_width=True)
+        st.plotly_chart(fig1, width="stretch")
 
     # 2. Monthly Revenue Trend (Line)
     monthly_trend = aggregate_monthly_trend(df)
@@ -102,7 +102,7 @@ def _render_chart_grid() -> None:
             yaxis_title="Revenue (₹)",
             y_is_currency=True,
         )
-        st.plotly_chart(fig2, use_container_width=True)
+        st.plotly_chart(fig2, width="stretch")
 
     # 3. Revenue by City (Horizontal Bar)
     if missing := _missing_columns(df, "City"):
@@ -118,7 +118,7 @@ def _render_chart_grid() -> None:
             y_is_currency=True,
             orientation="h",
         )
-        st.plotly_chart(fig3, use_container_width=True)
+        st.plotly_chart(fig3, width="stretch")
 
     # 4. Correlation Matrix (Heatmap)
     corr_matrix = compute_correlation_matrix(df)
@@ -129,7 +129,7 @@ def _render_chart_grid() -> None:
             corr_matrix,
             title="Correlation Matrix",
         )
-        st.plotly_chart(fig4, use_container_width=True)
+        st.plotly_chart(fig4, width="stretch")
 
 
 def _render_filtering_section() -> None:
@@ -164,13 +164,13 @@ def _render_statistics_section() -> None:
     st.subheader("Descriptive Statistics")
     numeric_summary = stats["numeric_summary"]
     if not numeric_summary.empty:
-        st.dataframe(numeric_summary, use_container_width=True)
+        st.dataframe(numeric_summary, width="stretch")
 
     categorical_summary = stats["categorical_summary"]
     for col, freq_df in categorical_summary.items():
         if not freq_df.empty:
             st.subheader(f"Column: {col}")
-            st.dataframe(freq_df, use_container_width=True)
+            st.dataframe(freq_df, width="stretch")
 
 
 def _render_top_insights() -> None:
@@ -195,14 +195,9 @@ def _render_top_insights() -> None:
 
 def main() -> None:
     """Main application entry point for Module 2."""
-    st.set_page_config(
-        page_title="EDA & BI Dashboard",
-        layout="wide",
-        initial_sidebar_state="expanded",
-    )
-
     # Page header
-    st.title("Module 2 — EDA & Business Intelligence")
+    st.title("Exploratory Data Analysis & BI")
+    st.caption("Interactive charts, statistical summaries, correlations, and business insights")
     st.divider()
 
     # KPI Row

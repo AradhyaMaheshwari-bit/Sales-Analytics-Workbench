@@ -145,17 +145,18 @@ def _render_distribution_chart(result) -> None:
         yaxis_title="Total Sales (₹)",
         y_is_currency=True,
     )
-    st.plotly_chart(fig, use_container_width=True)
+    st.plotly_chart(fig, width="stretch")
     st.markdown(excluded_md)
 
 
 def render_page() -> None:
-    """Render the complete Module 5 statistical validation page."""
-    st.header("Module 5 — Statistical Validation")
+    """Render the complete statistical validation workspace."""
+    st.title("Statistical Validation")
+    st.caption("Hypothesis testing using Welch's independent two-sample t-test (unequal variances)")
     st.markdown("""
         Runs a Welch independent two-sample t-test comparing mean sales between
-        two gender cohorts using the active dataset. All results are computed
-        live; historical internship values are never used as defaults.
+        two cohorts using the active dataset. All results are computed
+        live from active data.
         """)
     st.divider()
 
