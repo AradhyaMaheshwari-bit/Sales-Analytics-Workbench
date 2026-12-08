@@ -33,7 +33,7 @@ def test_bar_chart_returns_figure(factory, sample_df):
     )
     assert isinstance(fig, go.Figure)
     assert fig.layout.title.text == "Revenue by Category"
-    assert fig.layout.template.layout.paper_bgcolor == "rgba(255, 255, 255, 0.95)"
+    assert fig.layout.template.layout.paper_bgcolor == "rgba(255, 249, 239, 0.95)"
 
 def test_factory_defaults_to_light_template(factory):
     """Regression test: factory uses the light enterprise theme by default."""

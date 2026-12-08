@@ -12,81 +12,83 @@ import plotly.io as pio
 from plotly.subplots import make_subplots
 
 # ---------------------------------------------------------------------------
-# Workbench Light Theme Registration
+# Workbench Warm Enterprise Theme Registration
 # ---------------------------------------------------------------------------
 
 WORKBENCH_LIGHT_TEMPLATE = go.layout.Template(
     layout=go.Layout(
-        # Paper and plot background
-        paper_bgcolor="rgba(255, 255, 255, 0.95)",
-        plot_bgcolor="rgba(255, 255, 255, 0.95)",
-        # Font
+        # Paper and plot background (Cream white #FFF9EF)
+        paper_bgcolor="rgba(255, 249, 239, 0.95)",
+        plot_bgcolor="rgba(255, 249, 239, 0.95)",
+        # Font (Dark charcoal #292929)
         font=dict(
             family="Segoe UI, Roboto, Helvetica Neue, sans-serif",
-            color="#111827",
+            color="#292929",
             size=12,
         ),
-        # Title
+        # Title (Deep navy #17324D)
         title=dict(
             font=dict(
                 family="Segoe UI, Roboto, Helvetica Neue, sans-serif",
-                color="#111827",
+                color="#17324D",
                 size=16,
             ),
             x=0.02,
             xanchor="left",
         ),
-        # Axes
+        # Axes (Darker beige gridlines #968568, warm grey ticks #6B6258)
         xaxis=dict(
-            gridcolor="#E5E7EB",
-            zerolinecolor="#E5E7EB",
-            linecolor="#E5E7EB",
-            tickfont=dict(color="#6B7280"),
-            title=dict(font=dict(color="#6B7280")),
+            gridcolor="#968568",
+            zerolinecolor="#968568",
+            linecolor="#968568",
+            tickfont=dict(color="#6B6258"),
+            title=dict(font=dict(color="#6B6258")),
         ),
         yaxis=dict(
-            gridcolor="#E5E7EB",
-            zerolinecolor="#E5E7EB",
-            linecolor="#E5E7EB",
-            tickfont=dict(color="#6B7280"),
-            title=dict(font=dict(color="#6B7280")),
+            gridcolor="#968568",
+            zerolinecolor="#968568",
+            linecolor="#968568",
+            tickfont=dict(color="#6B6258"),
+            title=dict(font=dict(color="#6B6258")),
         ),
         # Legend
         legend=dict(
-            bgcolor="rgba(255, 255, 255, 0.95)",
-            bordercolor="#E5E7EB",
+            bgcolor="rgba(255, 249, 239, 0.95)",
+            bordercolor="#968568",
             borderwidth=1,
-            font=dict(color="#6B7280"),
+            font=dict(color="#6B6258"),
             orientation="h",
             yanchor="bottom",
             y=1.02,
             xanchor="right",
             x=1,
         ),
-        # Colorway for discrete traces
+        # Colorway for discrete traces (Warm orange lead #F28C00, deep amber #D97706, deep navy #17324D, etc.)
         colorway=[
-            "#2563EB",  # Royal Blue
+            "#F28C00",  # Warm orange
+            "#D97706",  # Deep amber
+            "#17324D",  # Deep navy
             "#059669",  # Emerald
-            "#F59E0B",  # Amber
-            "#EF4444",  # Red
+            "#2563EB",  # Royal Blue
             "#7F1D1F",  # Red-700
             "#BE185D",  # Fuchsia
             "#EAB308",  # Amber-300
-            "#2563EB",  # Royal Blue
         ],
         # Hover
         hoverlabel=dict(
-            bgcolor="#FFFFFF",
-            bordercolor="#E5E7EB",
-            font=dict(color="#111827", size=12),
+            bgcolor="#FFF9EF",
+            bordercolor="#968568",
+            font=dict(color="#292929", size=12),
         ),
         # Margins
         margin=dict(l=60, r=30, t=60, b=50),
         # Modebar
         modebar=dict(
-            bgcolor="rgba(255, 255, 255, 0.95)",
-            color="#6B7280",
-            activecolor="#2563EB",
+            bgcolor="rgba(255, 249, 239, 0.95)",
+            color="#6B6258",
+            activecolor="#F28C00",
+            # Modebar buttons need visible contrast
+            # Use darker border for button separators
         ),
     )
 )
@@ -385,11 +387,11 @@ class ChartFactory:
                 zmax=1,
                 text=[[f"{val:.3f}" for val in row] for row in z],
                 texttemplate="%{text}",
-                textfont={"size": 10, "color": "#F8FAFC"},
+                textfont={"size": 10, "color": "#292929"},
                 hovertemplate="<b>%{x}</b> vs <b>%{y}</b><br>Correlation: %{z:.3f}<extra></extra>",
                 colorbar=dict(
-                    title=dict(text="Pearson r", font=dict(color="#94A3B8")),
-                    tickfont=dict(color="#94A3B8"),
+                    title=dict(text="Pearson r", font=dict(color="#6B6258")),
+                    tickfont=dict(color="#6B6258"),
                 ),
                 **kwargs,
             )
@@ -402,10 +404,10 @@ class ChartFactory:
             template=self.default_template,
             xaxis=dict(
                 tickangle=-45,
-                tickfont=dict(color="#94A3B8"),
+                tickfont=dict(color="#6B6258"),
             ),
             yaxis=dict(
-                tickfont=dict(color="#94A3B8"),
+                tickfont=dict(color="#6B6258"),
             ),
         )
 
@@ -464,22 +466,35 @@ class ChartFactory:
         height: int = 450,
         barmode: str = "overlay",
         opacity: float = 0.6,
+        y_is_currency: bool = False,
         **kwargs,
     ) -> go.Figure:
         """Create overlaid histograms for comparing distributions."""
+        # Extract known params to avoid passing invalid ones to px.histogram
+        known_params = {
+            "histnorm": histnorm,
+            "barmode": barmode,
+            "opacity": opacity,
+        }
+        # Merge with any additional kwargs
+        known_params.update({k: v for k, v in kwargs.items() if k not in ("y_is_currency", "y_is_percent")})
+
         fig = px.histogram(
             df,
             x=x,
             color=color,
-            histnorm=histnorm,
-            barmode=barmode,
-            opacity=opacity,
-            **kwargs,
+            **known_params,
         )
 
-        fig.update_traces(
-            hovertemplate=f"<b>{x}:</b> %{{x}}<br><b>Density:</b> %{{y:.4f}}<extra></extra>"
-        )
+        # Format hover template based on y_is_currency
+        if y_is_currency:
+            fig.update_traces(
+                hovertemplate=f"<b>{x}:</b> %{{x}}<br><b>Density:</b> ₹%{{y:,.4f}}<extra></extra>"
+            )
+        else:
+            fig.update_traces(
+                hovertemplate=f"<b>{x}:</b> %{{x}}<br><b>Density:</b> %{{y:.4f}}<extra></extra>"
+            )
 
         return self._apply_standard_layout(
             fig,

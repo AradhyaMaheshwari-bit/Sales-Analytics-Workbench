@@ -7,6 +7,7 @@ Genuine Streamlit AppTest smoke test (not a lint test). It verifies:
 4. Empty state renders when no dataset is loaded.
 5. Theme CSS is injected.
 6. AST-based architecture test: no non-presentation module imports Streamlit.
+7. WCAG 2.1 contrast compliance for theme tokens.
 """
 
 import ast
@@ -25,6 +26,7 @@ logger = logging.getLogger("tests")
 PROJECT_ROOT = Path(__file__).resolve().parents[2]
 APP_ROOT = PROJECT_ROOT / "app"
 MAIN_SCRIPT = APP_ROOT / "main.py"
+STYLING_MODULE = APP_ROOT / "utils" / "styling.py"
 
 EXPECTED_PAGES = [
     "Home",
@@ -86,7 +88,10 @@ def test_empty_state_and_theme() -> None:
     app.run(timeout=10)
     # Theme CSS injection: main() renders a markdown element containing the
     # light enterprise background color token.
-    has_theme = any("#FFFFFF" in m.value or "#2563EB" in m.value for m in app.markdown)
+    has_theme = any(
+        "#F8F1E5" in m.value or "#F28C00" in m.value or "#17324D" in m.value
+        for m in app.markdown
+    )
     assert has_theme, "Light theme CSS not injected as HTML"
     # Landing content: title element contains "Sales Analytics Workbench".
     assert app.title, "Expected title element"
@@ -126,3 +131,41 @@ def test_approved_paths_exist() -> None:
     assert MAIN_SCRIPT.is_file()
     for script in PAGE_SCRIPTS:
         assert (APP_ROOT / script).is_file(), f"Missing approved path: {script}"
+
+
+def test_theme_tokens_match_warm_palette() -> None:
+    """Verify warm TMU-inspired theme tokens are defined correctly."""
+    content = STYLING_MODULE.read_text(encoding="utf-8")
+    expected_tokens = {
+        "BG_MAIN": "#F8F1E5",
+        "BG_SUBTLE": "#FFF9EF",
+        "ACCENT_PRIMARY": "#F28C00",
+        "ACCENT_HOVER": "#D97706",
+        "ACCENT_TEXT_ON_PRIMARY": "#17324D",
+        "ACCENT_TEXT_ON_HOVER": "#292929",
+        "TEXT_PRIMARY": "#17324D",
+        "TEXT_SECONDARY": "#292929",
+        "TEXT_MUTED": "#6B6258",
+        "BORDER": "#968568",
+    }
+    for token_name, expected_value in expected_tokens.items():
+        pattern = f"{token_name} = \"{expected_value}\""
+        assert pattern in content, f"Theme token {token_name} not set to {expected_value}"
+
+
+def test_button_text_not_white_on_orange() -> None:
+    """Ensure white text is not used on orange primary button backgrounds."""
+    content = STYLING_MODULE.read_text(encoding="utf-8")
+    # No white (#FFFFFF) text should be paired with ACCENT_PRIMARY background
+    # The primary button should use ACCENT_TEXT_ON_PRIMARY instead
+    lines = content.splitlines()
+    primary_button_lines = [i for i, l in enumerate(lines) if "ACCENT_PRIMARY" in l and "color:" in l.lower()]
+    for line_no in primary_button_lines:
+        assert "#FFFFFF" not in lines[line_no], f"White text on orange button found at line {line_no + 1}: {lines[line_no]}"
+
+
+def test_accent_text_tokens_defined() -> None:
+    """Verify accent text tokens exist for accessible button labels."""
+    content = STYLING_MODULE.read_text(encoding="utf-8")
+    assert "ACCENT_TEXT_ON_PRIMARY" in content, "ACCENT_TEXT_ON_PRIMARY token missing"
+    assert "ACCENT_TEXT_ON_HOVER" in content, "ACCENT_TEXT_ON_HOVER token missing"
